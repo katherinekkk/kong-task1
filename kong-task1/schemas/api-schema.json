@@ -1,0 +1,30 @@
+{
+  "type": "object",
+  "required": ["service", "route"],
+  "properties": {
+    "service": {
+      "type": "object",
+      "required": ["name", "protocol", "host", "port", "path"],
+      "properties": {
+        "name": { "type": "string" },
+        "protocol": { "type": "string" },
+        "host": { "type": "string" },
+        "port": { "type": "number" },
+        "path": { "type": "string" }
+      }
+    },
+    "route": {
+      "type": "object",
+      "required": ["name", "paths", "methods"],
+      "properties": {
+        "name": { "type": "string" },
+        "paths": { "type": "array" },
+        "methods": { "type": "array" }
+      }
+    },
+    "plugins": {
+      "type": "array",
+      "items": { "type": "object" }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "service": {
+    "name": "reports-service",
+    "protocol": "http",
+    "host": "httpbin.org",
+    "port": 80,
+    "path": "/get"
+  },
+  "route": {
+    "name": "reports-route",
+    "paths": ["/reports"],
+    "methods": ["GET"],
+    "strip_path": true
+  },
+  "plugins": [
+    {
+      "scope": "route",
+      "name": "correlation-id"
+    }
+  ]
+}

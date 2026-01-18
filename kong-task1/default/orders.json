@@ -1,0 +1,23 @@
+{
+  "service": {
+    "name": "orders-service",
+    "protocol": "http",
+    "host": "httpbin.org",
+    "port": 80,
+    "path": "/get"
+  },
+  "route": {
+    "name": "orders-route",
+    "paths": ["/orders"],
+    "methods": ["GET", "POST"],
+    "strip_path": true
+  },
+  "plugins": [
+    {
+      "scope": "route",
+      "name": "key-auth"
+
+    }
+    
+  ]
+}

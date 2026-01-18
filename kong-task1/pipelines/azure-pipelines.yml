@@ -1,0 +1,108 @@
+trigger:
+  branches:
+    include:
+      - main
+      - develop
+
+pool:
+  name: kong-agent-pool
+
+# -------------------------------
+# VERSION = 2026.1.X (auto increment)
+# -------------------------------
+variables:
+  KONG_ADDR: "http://192.168.16.144:8001"
+
+  MAJOR: 2026
+  MINOR: 1
+  PATCH: $[counter('kong-workspace-version', 1)]
+  VERSION: $(MAJOR).$(MINOR).$(PATCH)
+
+steps:
+- checkout: self
+
+# -------------------------------
+# Show version being used
+# -------------------------------
+- bash: |
+    echo "Auto-increment version: $(VERSION)"
+  displayName: "Print Version"
+
+# -------------------------------
+# 1) Validate JSON APIs
+# -------------------------------
+- task: Bash@3
+  displayName: Validate API JSON
+  inputs:
+    targetType: inline
+    script: |
+      bash scripts/validate-json.sh
+
+# -------------------------------
+# 2) Generate deck workspace.yaml
+# -------------------------------
+- task: Bash@3
+  displayName: Generate Kong YAML
+  inputs:
+    targetType: inline
+    script: |
+      bash scripts/json-to-deck.sh default workspace.yaml
+
+# -------------------------------
+# 3) Build UI-browsable artifact folder
+# -------------------------------
+- bash: |
+    rm -rf kong-ui-browsable
+    mkdir -p kong-ui-browsable
+
+    cp -r default kong-ui-browsable/
+    cp -r schemas kong-ui-browsable/
+    cp -r scripts kong-ui-browsable/
+    cp -r pipelines kong-ui-browsable/ || true
+    cp workspace.yaml kong-ui-browsable/
+
+    echo "# Kong API Configuration Bundle" > kong-ui-browsable/README.md
+    echo "Version: $(VERSION)" >> kong-ui-browsable/README.md
+  displayName: "Prepare UI-browsable artifact structure"
+
+# -------------------------------
+# 4) ZIP artifact
+# -------------------------------
+- bash: |
+    zip -r kong-ui-browsable-$(VERSION).zip kong-ui-browsable
+  displayName: "Zip UI-browsable artifact"
+
+# -------------------------------
+# 5) Publish ZIP as pipeline artifact (UI browsable)
+# -------------------------------
+- task: PublishBuildArtifacts@1
+  displayName: "Publish ZIP artifact to Pipeline UI"
+  inputs:
+    pathToPublish: kong-ui-browsable-$(VERSION).zip
+    artifactName: kong-ui-browsable
+    publishLocation: Container
+
+# -------------------------------
+# 6) Publish ZIP as Versioned Package (Azure Artifacts feed)
+# -------------------------------
+- task: UniversalPackages@0
+  displayName: "Publish ZIP as Versioned Package"
+  inputs:
+    command: publish
+    publishDirectory: .
+    vstsFeedPublish: 'kong-automation/kong-api-configs'
+    vstsFeedPackagePublish: 'kong-workspace-zip'
+    versionOption: custom
+    versionPublish: '$(VERSION)'
+
+# -------------------------------
+# 7) Deploy to Kong using deck
+# -------------------------------
+- task: Bash@3
+  displayName: Deploy to Kong (default workspace)
+  inputs:
+    targetType: inline
+    script: |
+      deck gateway sync workspace.yaml --kong-addr $(KONG_ADDR)
+
+      

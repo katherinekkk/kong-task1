@@ -1,0 +1,24 @@
+{
+  "service": {
+    "name": "users-service",
+    "protocol": "http",
+    "host": "httpbin.org",
+    "port": 80,
+    "path": "/get"
+  },
+  "route": {
+    "name": "users-route",
+    "paths": ["/users"],
+    "methods": ["GET"],
+    "strip_path": true
+  },
+  "plugins": [
+    {
+      "scope": "route",
+      "name": "rate-limiting",
+      "config": {
+        "minute": 10
+      }
+    }
+  ]
+}

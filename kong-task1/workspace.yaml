@@ -1,0 +1,79 @@
+_format_version: "3.0"
+services:
+  - name: health-service
+    protocol: http
+    host: httpbin.org
+    port: 80
+    path: /get
+    routes:
+    - name: health-route
+      paths:
+      - /health
+      methods:
+      - GET
+      plugins:
+      - name: rate-limiting
+        config:
+          minute: 20
+
+  - name: orders-service
+    protocol: http
+    host: httpbin.org
+    port: 80
+    path: /get
+    routes:
+    - name: orders-route
+      paths:
+      - /orders
+      methods:
+      - GET
+      - POST
+      plugins:
+      - name: key-auth
+
+  - name: payments-service
+    protocol: http
+    host: httpbin.org
+    port: 80
+    path: /get
+    routes:
+    - name: payments-route
+      paths:
+      - /payments
+      methods:
+      - POST
+      plugins:
+      - name: rate-limiting
+        config:
+          minute: 5
+
+  - name: reports-service
+    protocol: http
+    host: httpbin.org
+    port: 80
+    path: /get
+    routes:
+    - name: reports-route
+      paths:
+      - /reports
+      methods:
+      - GET
+      plugins:
+      - name: correlation-id
+
+  - name: users-service
+    protocol: http
+    host: httpbin.org
+    port: 80
+    path: /get
+    routes:
+    - name: users-route
+      paths:
+      - /users
+      methods:
+      - GET
+      plugins:
+      - name: rate-limiting
+        config:
+          minute: 10
+
